@@ -1,5 +1,9 @@
 # 💧 Kendine Ağlama Günlüğü
 
+### 👉 [aglama-gunlugu.netlify.app](https://aglama-gunlugu.netlify.app) 👈
+
+Linke tıkla, hemen kullanmaya başla. Kurulum yok, üyelik yok.
+
 Her ağladığında takvime not düştüğün, tatlı mı tatlı bir ağlama günlüğü.
 Ağladığını kaydedince ekrandan **gözyaşları dökülür**, mutluluktan ağladıysan **çiçekler açar** 🌸,
 sinirden ağladıysan ekran buharlanır ⚡, özlem/duygulanma için kalpler uçuşur 💗.
@@ -36,10 +40,15 @@ python3 -m http.server 8000
 
 ardından tarayıcıda `http://localhost:8000` aç. (İstersen `index.html` dosyasına çift tıklaman da yeter.)
 
-### GitHub Pages ile yayınla
+### Yayın
 
-Repo → **Settings → Pages → Source: Deploy from a branch → `main` / root** → kaydet.
-Birkaç dakika sonra uygulama `https://<kullanıcı-adın>.github.io/<repo-adı>/` adresinde açılır.
+Site **Netlify** üzerinde yayında: https://aglama-gunlugu.netlify.app
+`main` dalına her yeni değişiklik yüklendiğinde Netlify siteyi kendiliğinden günceller (ayarlar `netlify.toml` içinde).
+
+## 📱 Telefona uygulama gibi ekle
+
+**iPhone (Safari):** siteyi aç → alttaki **Paylaş** ⬆️ → **Ana Ekrana Ekle** → **Ekle**
+**Android (Chrome):** siteyi aç → sağ üstte **⋮** → **Ana ekrana ekle / Uygulamayı yükle**
 
 ## Dosyalar
 
@@ -48,4 +57,5 @@ Birkaç dakika sonra uygulama `https://<kullanıcı-adın>.github.io/<repo-adı>
 | `index.html` | sayfa yapısı |
 | `style.css` | pastel tasarım + gözyaşı/çiçek animasyonları |
 | `app.js` | takvim, form, istatistikler, efektler, depolama |
-| `sw.js`, `manifest.webmanifest`, `icon.svg` | telefona yüklenebilir uygulama (PWA) |
+| `netlify.toml` | Netlify yayın ayarı |
+| `sw.js`, `manifest.webmanifest`, `icon.svg`, `icon-*.png` | telefona yüklenebilir uygulama (PWA) |
