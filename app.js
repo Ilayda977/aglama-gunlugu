@@ -564,26 +564,6 @@
     } catch { toast("Bu dosya okunamadı 😕"); }
     ev.target.value = "";
   });
-  $("#demoBtn").addEventListener("click", async () => {
-    if (!confirm("Denemek için 40 örnek kayıt eklensin mi? (Sonradan tek tek silebilirsin)")) return;
-    const whos = ["Annem", "Sevgilim", "Kendim", "Bir film", "Hocam", "En yakın arkadaşım", "Patronum", "Kedim"];
-    const cities = ["İstanbul", "Ankara", "İzmir", "Eskişehir", "Antalya"];
-    const now = new Date();
-    for (let i = 0; i < 40; i++) {
-      const d = new Date(now); d.setDate(now.getDate() - Math.floor(rnd(0, 330)));
-      const em = EMOTIONS[Math.floor(Math.random() ** 1.6 * EMOTIONS.length)];
-      const e = {
-        id: uid(), date: ymd(d), time: `${pad(Math.floor(rnd(0, 24)))}:${pad(Math.floor(rnd(0, 60)))}`,
-        emotion: em.key, intensity: 1 + Math.floor(rnd(0, 5)), duration: Math.floor(rnd(2, 60)),
-        reasons: [REASONS[Math.floor(Math.random() ** 1.4 * REASONS.length)]],
-        why: "", who: whos[Math.floor(rnd(0, whos.length))], place: PLACES[Math.floor(rnd(0, PLACES.length))],
-        city: cities[Math.floor(Math.random() ** 2 * cities.length)], after: "", memory: "Örnek kayıt", photos: [], demo: true,
-      };
-      await DB.put(e); entries.push(e);
-    }
-    refreshAll(); toast("Örnek veriler eklendi ✨");
-  });
-
   function refreshAll() {
     renderCalendar();
     if ($("#view-stats").classList.contains("active")) renderStats();
@@ -594,7 +574,13 @@
   // Başlat
   // ------------------------------------------------------------------
   (async () => {
-    try { await DB.open(); entries = await DB.all(); }
+    try {
+      await DB.open(); entries = await DB.all();
+      // eski sürümdeki "örnek veri" kayıtlarını temizle (gerçek kayıtlara dokunmaz)
+      const demos = entries.filter((e) => e.demo);
+      for (const e of demos) await DB.del(e.id);
+      entries = entries.filter((e) => !e.demo);
+    }
     catch { toast("Tarayıcı depolaması açılamadı 😥"); }
     renderCalendar();
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});

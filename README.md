@@ -22,7 +22,7 @@ sinirden ağladıysan ekran buharlanır ⚡, özlem/duygulanma için kalpler uç
   - en çok ağlatan sebepler, kim yüzünden, şehirler, mekanlar
   - haftanın günleri ve günün saatlerine göre dağılım
 - 😭 **Şimdi!** butonu – o anda hızlıca kayıt aç
-- ⬇️ Yedek indir / ⬆️ yedek yükle (JSON), ✨ örnek veri ile dene
+- ⬇️ Yedek indir / ⬆️ yedek yükle (JSON)
 - 📱 Telefona "Ana ekrana ekle" ile uygulama gibi yüklenebilir, çevrimdışı çalışır
 
 ## Gizlilik
