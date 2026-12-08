@@ -1,0 +1,10 @@
+{
+  "name": "Kendine Ağlama Günlüğü",
+  "short_name": "Ağlama Günlüğü",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#e8f3ff",
+  "theme_color": "#cfe6ff",
+  "lang": "tr",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#cfe6ff" />
+  <title>Kendine Ağlama Günlüğü</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- animasyon katmanı: gözyaşları / çiçekler -->
+  <div id="fx" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="cloud-buddy" id="buddy" aria-hidden="true">
+      <div class="cloud"><span class="eye l"></span><span class="eye r"></span><span class="blush l"></span><span class="blush r"></span><span class="mouth"></span></div>
+    </div>
+    <div>
+      <h1>Kendine Ağlama Günlüğü</h1>
+      <p class="sub">ağlamak da bir duygu, saklamaya gerek yok 💧</p>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAKVİM -->
+    <section id="view-calendar" class="view active">
+      <div class="card">
+        <div class="cal-head">
+          <button class="icon-btn" id="prevMonth" aria-label="Önceki ay">‹</button>
+          <h2 id="calTitle"></h2>
+          <button class="icon-btn" id="nextMonth" aria-label="Sonraki ay">›</button>
+        </div>
+        <div class="weekdays"><span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span></div>
+        <div class="cal-grid" id="calGrid"></div>
+        <p class="hint">Bir güne dokun → o günün ağlamalarını gör ya da yeni ekle</p>
+      </div>
+      <div class="card" id="dayPanel" hidden>
+        <div class="row-between">
+          <h3 id="dayTitle"></h3>
+          <button class="btn small" id="dayAdd">+ Ekle</button>
+        </div>
+        <div id="dayList" class="entry-list"></div>
+      </div>
+      <div class="card mini-stats" id="monthMini"></div>
+    </section>
+
+    <!-- YENİ KAYIT -->
+    <section id="view-new" class="view">
+      <form class="card" id="entryForm" autocomplete="off">
+        <h2 id="formTitle">Yeni ağlama kaydı 💧</h2>
+        <input type="hidden" name="id" />
+
+        <div class="grid2">
+          <label>Tarih<input type="date" name="date" required /></label>
+          <label>Saat<input type="time" name="time" /></label>
+        </div>
+
+        <fieldset>
+          <legend>Nasıl bir ağlamaydı?</legend>
+          <div class="chips" id="emotionChips"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Şiddeti <span class="muted" id="intensityLabel"></span></legend>
+          <div class="drops" id="intensity"></div>
+        </fieldset>
+
+        <label>Ne kadar sürdü? <span class="muted" id="durationLabel"></span>
+          <input type="range" name="duration" min="1" max="120" value="10" />
+        </label>
+
+        <fieldset>
+          <legend>Sebep</legend>
+          <div class="chips" id="reasonChips"></div>
+        </fieldset>
+        <label>Neden ağladın?<textarea name="why" rows="2" placeholder="kısaca anlat..."></textarea></label>
+        <label>Kim sebep oldu? <input name="who" list="whoList" placeholder="ör. annem, sevgilim, kendim, bir film..." /></label>
+        <datalist id="whoList"></datalist>
+
+        <div class="grid2">
+          <label>Neredeydin?
+            <select name="place"></select>
+          </label>
+          <label>Hangi şehir?<input name="city" list="cityList" placeholder="ör. İstanbul" /></label>
+        </div>
+        <datalist id="cityList"></datalist>
+
+        <label>Sonrasında nasıl hissettin?
+          <select name="after">
+            <option value="">— seç —</option>
+            <option>Rahatladım 🌤️</option>
+            <option>Aynı 😶</option>
+            <option>Daha kötü 🌧️</option>
+            <option>Yorgun 😴</option>
+            <option>Hafifledim 🎈</option>
+          </select>
+        </label>
+
+        <label>Anı / günlük notu<textarea name="memory" rows="4" placeholder="o anı kendine yaz... ileride okuduğunda ne hatırlamak istersin?"></textarea></label>
+
+        <div class="photo-area">
+          <label class="btn ghost file-btn">📷 Fotoğraf ekle
+            <input type="file" accept="image/*" multiple id="photoInput" hidden />
+          </label>
+          <div class="thumbs" id="thumbs"></div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn ghost" id="cancelEdit">Vazgeç</button>
+          <button type="submit" class="btn">Kaydet 💧</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ANILAR -->
+    <section id="view-list" class="view">
+      <div class="card">
+        <div class="row-between wrap">
+          <h2>Anılarım</h2>
+          <input type="search" id="search" placeholder="ara: sebep, kişi, şehir..." />
+        </div>
+        <div class="chips small" id="filterChips"></div>
+      </div>
+      <div id="allList" class="entry-list"></div>
+    </section>
+
+    <!-- İSTATİSTİK -->
+    <section id="view-stats" class="view">
+      <div class="card">
+        <div class="row-between">
+          <h2>Ağlama istatistiklerim</h2>
+          <select id="statYear"></select>
+        </div>
+        <div class="kpis" id="kpis"></div>
+      </div>
+      <div class="card"><h3>Aylara göre</h3><div id="monthChart" class="bars"></div><div id="monthExtremes" class="extremes"></div></div>
+      <div class="card"><h3>Duygu dağılımı</h3><div class="donut-wrap"><div class="donut" id="emoDonut"></div><ul class="legend" id="emoLegend"></ul></div></div>
+      <div class="card"><h3>En çok ağlatan sebepler</h3><div id="reasonBars" class="hbars"></div></div>
+      <div class="card"><h3>Kim yüzünden?</h3><div id="whoBars" class="hbars"></div></div>
+      <div class="grid2 cards2">
+        <div class="card"><h3>Şehirler</h3><div id="cityBars" class="hbars"></div></div>
+        <div class="card"><h3>Mekanlar</h3><div id="placeBars" class="hbars"></div></div>
+      </div>
+      <div class="grid2 cards2">
+        <div class="card"><h3>Haftanın günleri</h3><div id="weekBars" class="bars small"></div></div>
+        <div class="card"><h3>Günün saatleri</h3><div id="hourBars" class="bars small"></div></div>
+      </div>
+      <div class="card">
+        <h3>Yedekle</h3>
+        <p class="muted">Veriler sadece bu cihazda, tarayıcında saklanır. Yedek alıp başka cihaza taşıyabilirsin.</p>
+        <div class="row gap">
+          <button class="btn ghost" id="exportBtn">⬇️ Yedeği indir</button>
+          <label class="btn ghost file-btn">⬆️ Yedek yükle<input type="file" accept="application/json" id="importInput" hidden /></label>
+          <button class="btn ghost" id="demoBtn">✨ Örnek veri</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button data-view="calendar" class="active"><span>📅</span>Takvim</button>
+    <button data-view="list"><span>📖</span>Anılar</button>
+    <button data-view="new" class="fab" aria-label="Yeni kayıt"><span>💧</span></button>
+    <button data-view="stats"><span>📊</span>İstatistik</button>
+    <button id="quickBtn"><span>😭</span>Şimdi!</button>
+  </nav>
+
+  <!-- detay modalı -->
+  <dialog id="detail"><div id="detailBody"></div></dialog>
+  <div id="toast" role="status"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
