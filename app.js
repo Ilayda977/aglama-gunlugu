@@ -16,6 +16,17 @@
     { key: "kaygi",      label: "Kaygı",        emoji: "😰", color: "#a8c5f0", fx: "tears" },
     { key: "rahatlama",  label: "Rahatlama",    emoji: "😮‍💨", color: "#7fdcc9", fx: "flowers" },
     { key: "gurur",      label: "Gurur",        emoji: "✨", color: "#ffb86b", fx: "flowers" },
+    { key: "hayalkirikligi", label: "Hayal kırıklığı", emoji: "😞", color: "#8fa3c8", fx: "tears" },
+    { key: "kirginlik",  label: "Kırgınlık",    emoji: "💔", color: "#e89aa8", fx: "tears" },
+    { key: "caresizlik", label: "Çaresizlik",   emoji: "😩", color: "#a99fc9", fx: "tears" },
+    { key: "pismanlik",  label: "Pişmanlık",    emoji: "😣", color: "#b5a3d8", fx: "tears" },
+    { key: "sucluluk",   label: "Suçluluk",     emoji: "😔", color: "#9db0c9", fx: "tears" },
+    { key: "utanc",      label: "Utanç",        emoji: "😳", color: "#f5a3b5", fx: "tears" },
+    { key: "korku",      label: "Korku",        emoji: "😨", color: "#93b8d8", fx: "tears" },
+    { key: "kiskanclik", label: "Kıskançlık",   emoji: "😒", color: "#9ccf9a", fx: "angry" },
+    { key: "yorgunluk",  label: "Tükenmişlik",  emoji: "🫠", color: "#b8b4c8", fx: "tears" },
+    { key: "nostalji",   label: "Nostalji",     emoji: "📼", color: "#e3b98f", fx: "hearts" },
+    { key: "minnet",     label: "Minnettarlık", emoji: "🙏", color: "#f7c97e", fx: "flowers" },
     { key: "aci",        label: "Fiziksel acı", emoji: "🤕", color: "#f4a07a", fx: "tears" },
   ];
   const REASONS = [
