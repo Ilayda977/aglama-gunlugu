@@ -25,6 +25,11 @@ create table if not exists public.entries (
 
 create index if not exists entries_user_date_idx on public.entries (user_id, date desc);
 
+-- Giriş yapmış kullanıcılar tabloya API'den erişebilsin (kurallar aşağıda daraltılıyor)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.entries to authenticated;
+revoke all on public.entries from anon;
+
 -- Herkes SADECE kendi kayıtlarını görebilir / değiştirebilir
 alter table public.entries enable row level security;
 
