@@ -100,9 +100,15 @@
           <div class="drops" id="intensity"></div>
         </fieldset>
 
-        <label>Ne kadar sürdü? <span class="muted" id="durationLabel"></span>
-          <input type="range" name="duration" min="1" max="120" value="10" />
-        </label>
+        <fieldset>
+          <legend>Ne kadar sürdü? <span class="muted" id="durationLabel"></span></legend>
+          <div class="chips" id="durChips"></div>
+          <div class="dur-inputs">
+            <label class="dur-box"><input type="number" id="durH" min="0" max="23" inputmode="numeric" placeholder="0" aria-label="Saat" /><span>saat</span></label>
+            <label class="dur-box"><input type="number" id="durM" min="0" max="59" inputmode="numeric" placeholder="0" aria-label="Dakika" /><span>dakika</span></label>
+          </div>
+          <input type="hidden" name="duration" value="10" />
+        </fieldset>
 
         <fieldset>
           <legend>Sebep</legend>

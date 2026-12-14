@@ -311,7 +311,6 @@
     $$("#reasonChips .chip").forEach((c) => c.classList.toggle("on", formState.reasons.includes(c.dataset.reason)));
     $$("#intensity button").forEach((b) => b.classList.toggle("on", Number(b.dataset.i) <= formState.intensity));
     $("#intensityLabel").textContent = "· " + INTENSITY[formState.intensity];
-    $("#durationLabel").textContent = "· " + fmtDur(form.duration.value);
     $("#thumbs").innerHTML = formState.photos.map((p, i) => `<div class="thumb"><img src="${p.url}" alt="" /><button type="button" data-rm="${i}" aria-label="Kaldır">×</button></div>`).join("");
   }
 
@@ -330,7 +329,27 @@
     const b = ev.target.closest("button"); if (!b) return;
     formState.intensity = Number(b.dataset.i); syncForm();
   });
-  form.duration.addEventListener("input", syncForm);
+  // Süre: hızlı seçim + elle saat/dakika (üst sınır 24 saat)
+  const DUR_PRESETS = [5, 10, 15, 30, 60, 120, 180];
+  $("#durChips").innerHTML = DUR_PRESETS.map((m) => `<button type="button" class="chip" data-dur="${m}">${fmtDur(m).replace(" sa", " saat")}</button>`).join("");
+  function setDuration(total, fillBoxes = true) {
+    total = Math.max(0, Math.min(1440, Math.round(Number(total) || 0)));
+    form.duration.value = total;
+    if (fillBoxes) {
+      $("#durH").value = Math.floor(total / 60) || "";
+      $("#durM").value = total % 60 || "";
+    }
+    $$("#durChips .chip").forEach((c) => c.classList.toggle("on", Number(c.dataset.dur) === total));
+    $("#durationLabel").textContent = total ? "· " + fmtDur(total) : "";
+  }
+  $("#durChips").addEventListener("click", (ev) => {
+    const c = ev.target.closest("[data-dur]"); if (c) setDuration(c.dataset.dur);
+  });
+  ["#durH", "#durM"].forEach((id) => $(id).addEventListener("input", () => {
+    const hh = Math.min(23, Math.max(0, parseInt($("#durH").value, 10) || 0));
+    const mm = Math.min(59, Math.max(0, parseInt($("#durM").value, 10) || 0));
+    setDuration(hh * 60 + mm, false);
+  }));
   $("#thumbs").addEventListener("click", (ev) => {
     const i = ev.target.dataset.rm; if (i === undefined) return;
     formState.photos.splice(Number(i), 1); syncForm();
@@ -376,6 +395,7 @@
       $("#formTitle").textContent = "Yeni ağlama kaydı 💧";
     }
     fillDatalists();
+    setDuration(form.duration.value);
     syncForm();
     show("new");
   }
@@ -389,7 +409,7 @@
       time: form.time.value,
       emotion: formState.emotion,
       intensity: formState.intensity,
-      duration: Number(form.duration.value),
+      duration: Math.max(1, Number(form.duration.value) || 0),
       reasons: formState.reasons,
       why: form.why.value.trim(),
       who: form.who.value.trim(),

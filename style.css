@@ -397,3 +397,16 @@ label[hidden] { display: none !important; }
 
 /* gün panelinde "+ Ekle" butonu ilk kaydın üstüne binmesin */
 #dayPanel > .row-between { margin-bottom: 14px; }
+
+
+/* süre: elle saat / dakika */
+.dur-inputs { display: flex; gap: 10px; margin-top: 10px; }
+form label.dur-box {
+  flex: 1; display: flex; align-items: center; gap: 8px; margin: 0;
+  background: #fff; border: 2px solid #e2ecfb; border-radius: 14px; padding: 0 12px;
+}
+form label.dur-box:focus-within { border-color: var(--blue); }
+.dur-box input { border: 0; margin: 0; padding: 10px 0; min-width: 0; width: 100%; font-size: 1.15rem; font-weight: 800; text-align: right; }
+.dur-box span { color: var(--muted); font-weight: 800; font-size: .9rem; }
+.dur-box input::-webkit-outer-spin-button, .dur-box input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.dur-box input[type=number] { -moz-appearance: textfield; appearance: textfield; }
