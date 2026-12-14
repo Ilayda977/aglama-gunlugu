@@ -394,3 +394,6 @@ body.auth-open .tabbar, body.auth-open .top { display: none; }
 .link-btn { border: 0; background: none; color: var(--blue-d); font: 800 .9rem "Nunito"; cursor: pointer; margin-top: 12px; padding: 6px; }
 .link-btn[hidden] { display: none; }
 label[hidden] { display: none !important; }
+
+/* gün panelinde "+ Ekle" butonu ilk kaydın üstüne binmesin */
+#dayPanel > .row-between { margin-bottom: 14px; }
