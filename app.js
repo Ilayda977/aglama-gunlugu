@@ -78,6 +78,72 @@
     del(id) { return new Promise((res, rej) => { const r = this.tx("readwrite").delete(id); r.onsuccess = () => res(); r.onerror = () => rej(r.error); }); },
   };
 
+  // ------------------------------------------------------------------
+  // Bulut (Supabase) — config.js doluysa hesaplı mod, boşsa sadece bu cihaz
+  // ------------------------------------------------------------------
+  const CFG = window.APP_CONFIG || {};
+  const CLOUD = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase);
+  const sb = CLOUD ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY) : null;
+  let user = null;
+  const SIGN_TTL = 60 * 60 * 24 * 7; // fotoğraf linkleri 7 gün geçerli
+
+  const toRow = (e) => ({
+    id: e.id, user_id: user.id, date: e.date, time: e.time || null, emotion: e.emotion,
+    intensity: Number(e.intensity) || 3, duration: Number(e.duration) || 0, reasons: e.reasons || [],
+    why: e.why || null, who: e.who || null, place: e.place || null, city: e.city || null,
+    after: e.after || null, memory: e.memory || null, photo_paths: e.photoPaths || [],
+    updated_at: new Date().toISOString(),
+  });
+
+  async function loadEntries() {
+    if (!CLOUD) return (await DB.all()).filter((e) => !e.demo);
+    const { data, error } = await sb.from("entries").select("*").order("date", { ascending: false });
+    if (error) throw error;
+    const paths = data.flatMap((r) => r.photo_paths || []);
+    const urls = {};
+    if (paths.length) {
+      const { data: signed } = await sb.storage.from("photos").createSignedUrls(paths, SIGN_TTL);
+      (signed || []).forEach((x) => { if (x.signedUrl) urls[x.path] = x.signedUrl; });
+    }
+    return data.map((r) => ({
+      id: r.id, date: r.date, time: r.time ? r.time.slice(0, 5) : "", emotion: r.emotion,
+      intensity: r.intensity, duration: r.duration, reasons: r.reasons || [], why: r.why || "",
+      who: r.who || "", place: r.place || "", city: r.city || "", after: r.after || "", memory: r.memory || "",
+      photoPaths: r.photo_paths || [], photos: (r.photo_paths || []).map((p) => urls[p] || ""),
+    }));
+  }
+
+  // items: [{ url, path? }] — path'i olmayanlar yeni fotoğraftır, yüklenir
+  async function saveEntry(e, items) {
+    if (!CLOUD) {
+      e.photos = items.map((i) => i.url);
+      await DB.put(e);
+      return;
+    }
+    const old = entries.find((x) => x.id === e.id);
+    const paths = [], urls = [];
+    for (const it of items) {
+      if (it.path) { paths.push(it.path); urls.push(it.url); continue; }
+      const path = `${user.id}/${e.id}/${uid()}.jpg`;
+      const blob = await (await fetch(it.url)).blob();
+      const { error } = await sb.storage.from("photos").upload(path, blob, { contentType: "image/jpeg" });
+      if (error) throw error;
+      paths.push(path); urls.push(it.url);
+    }
+    e.photoPaths = paths; e.photos = urls;
+    const { error } = await sb.from("entries").upsert(toRow(e));
+    if (error) throw error;
+    const removed = (old?.photoPaths || []).filter((p) => !paths.includes(p));
+    if (removed.length) await sb.storage.from("photos").remove(removed);
+  }
+
+  async function deleteEntry(e) {
+    if (!CLOUD) return DB.del(e.id);
+    const { error } = await sb.from("entries").delete().eq("id", e.id);
+    if (error) throw error;
+    if (e.photoPaths?.length) await sb.storage.from("photos").remove(e.photoPaths);
+  }
+
   let entries = [];
   const sorted = () => [...entries].sort((a, b) => (b.date + (b.time || "")).localeCompare(a.date + (a.time || "")));
 
@@ -171,7 +237,8 @@
   function entryCard(e) {
     const em = emo(e.emotion);
     const reasons = (e.reasons || []).join(", ");
-    const pic = e.photos && e.photos[0] ? `<img class="pic" src="${e.photos[0]}" alt="" />` : "";
+    const first = (e.photos || []).find(Boolean);
+    const pic = first ? `<img class="pic" src="${first}" alt="" />` : "";
     return `<div class="entry" data-id="${e.id}" style="--c:${em.color}">
       <div class="emo">${em.emoji}</div>
       <div>
@@ -207,7 +274,7 @@
         </div>
         ${e.why ? `<h3>Neden?</h3><p>${esc(e.why)}</p>` : ""}
         ${e.memory ? `<h3>Anı</h3><div class="memory">${esc(e.memory)}</div>` : ""}
-        ${e.photos && e.photos.length ? `<div class="gallery">${e.photos.map((p) => `<img src="${p}" alt="anı fotoğrafı" />`).join("")}</div>` : ""}
+        ${(e.photos || []).some(Boolean) ? `<div class="gallery">${e.photos.filter(Boolean).map((p) => `<img src="${p}" alt="anı fotoğrafı" />`).join("")}</div>` : ""}
         <div class="form-actions">
           <button class="btn danger small" data-act="del">Sil</button>
           <button class="btn ghost small" data-act="edit">Düzenle</button>
@@ -219,7 +286,8 @@
       if (act === "close") $("#detail").close();
       if (act === "edit") { $("#detail").close(); openForm(e); }
       if (act === "del" && confirm("Bu kaydı silmek istediğine emin misin?")) {
-        await DB.del(e.id); entries = entries.filter((x) => x.id !== e.id);
+        try { await deleteEntry(e); } catch { toast("Silinemedi, internetini kontrol et 😕"); return; }
+        entries = entries.filter((x) => x.id !== e.id);
         $("#detail").close(); refreshAll(); toast("Kayıt silindi 🫧");
       }
     };
@@ -244,7 +312,7 @@
     $$("#intensity button").forEach((b) => b.classList.toggle("on", Number(b.dataset.i) <= formState.intensity));
     $("#intensityLabel").textContent = "· " + INTENSITY[formState.intensity];
     $("#durationLabel").textContent = "· " + fmtDur(form.duration.value);
-    $("#thumbs").innerHTML = formState.photos.map((p, i) => `<div class="thumb"><img src="${p}" alt="" /><button type="button" data-rm="${i}" aria-label="Kaldır">×</button></div>`).join("");
+    $("#thumbs").innerHTML = formState.photos.map((p, i) => `<div class="thumb"><img src="${p.url}" alt="" /><button type="button" data-rm="${i}" aria-label="Kaldır">×</button></div>`).join("");
   }
 
   $("#emotionChips").addEventListener("click", (ev) => {
@@ -270,7 +338,7 @@
   $("#photoInput").addEventListener("change", async (ev) => {
     const files = [...ev.target.files];
     for (const f of files) {
-      try { formState.photos.push(await shrinkImage(f, 1100, 0.82)); } catch { toast("Bu fotoğraf okunamadı 😕"); }
+      try { formState.photos.push({ url: await shrinkImage(f, 1100, 0.82) }); } catch { toast("Bu fotoğraf okunamadı 😕"); }
     }
     ev.target.value = ""; syncForm();
   });
@@ -296,7 +364,7 @@
     form.reset();
     const now = new Date();
     if (e) {
-      formState = { emotion: e.emotion, intensity: Number(e.intensity) || 3, reasons: [...(e.reasons || [])], photos: [...(e.photos || [])] };
+      formState = { emotion: e.emotion, intensity: Number(e.intensity) || 3, reasons: [...(e.reasons || [])], photos: (e.photos || []).map((url, i) => ({ url, path: e.photoPaths?.[i] })) };
       for (const k of ["id", "date", "time", "duration", "why", "who", "place", "city", "after", "memory"]) form[k].value = e[k] ?? "";
       $("#formTitle").textContent = "Kaydı düzenle ✏️";
     } else {
@@ -329,13 +397,18 @@
       city: capitalize(form.city.value.trim()),
       after: form.after.value,
       memory: form.memory.value.trim(),
-      photos: formState.photos,
       updatedAt: Date.now(),
     };
+    const btn = form.querySelector("button[type=submit]");
+    btn.disabled = true; btn.textContent = "Kaydediliyor…";
     try {
-      await DB.put(e);
+      await saveEntry(e, formState.photos);
     } catch (err) {
-      toast("Kaydedilemedi: depolama dolu olabilir 😥"); return;
+      console.error(err);
+      toast(CLOUD ? "Kaydedilemedi, internetini kontrol et 😥" : "Kaydedilemedi: depolama dolu olabilir 😥");
+      return;
+    } finally {
+      btn.disabled = false; btn.textContent = "Kaydet 💧";
     }
     const i = entries.findIndex((x) => x.id === e.id);
     if (i >= 0) entries[i] = e; else entries.push(e);
@@ -570,8 +643,13 @@
       const list = Array.isArray(data) ? data : data.entries;
       if (!Array.isArray(list)) throw new Error();
       let n = 0;
-      for (const e of list) { if (e && e.id && e.date) { await DB.put(e); n++; } }
-      entries = await DB.all(); refreshAll(); toast(`${n} kayıt yüklendi 📥`);
+      for (const e of list) {
+        if (!e || !e.id || !e.date) continue;
+        const items = (e.photos || []).filter(Boolean).map((url) => ({ url }));
+        delete e.photoPaths; delete e.demo;
+        await saveEntry(e, items); n++;
+      }
+      entries = await loadEntries(); refreshAll(); toast(`${n} kayıt yüklendi 📥`);
     } catch { toast("Bu dosya okunamadı 😕"); }
     ev.target.value = "";
   });
@@ -582,18 +660,249 @@
   }
 
   // ------------------------------------------------------------------
+  // Profil & kişiselleştirme (isim, avatar, tema rengi)
+  // ------------------------------------------------------------------
+  const AVATARS = ["☁️", "🌧️", "🌈", "🐰", "🐱", "🐻", "🐼", "🦋", "🌸", "🍓", "🌙", "⭐", "🐳", "🧸", "🐥", "🍄"];
+  const THEMES = [
+    { key: "mavi", label: "Gökyüzü", color: "#7cb7ff" },
+    { key: "pembe", label: "Pamuk şeker", color: "#ff8fbf" },
+    { key: "lavanta", label: "Lavanta", color: "#a98bff" },
+    { key: "nane", label: "Nane", color: "#4fc9a4" },
+    { key: "seftali", label: "Şeftali", color: "#ff9f6e" },
+  ];
+  let profile = { name: "", avatar: "☁️", theme: "mavi" };
+  let pState = { ...profile };
+
+  function readProfile() {
+    const base = { name: "", avatar: "☁️", theme: "mavi" };
+    if (CLOUD) {
+      const m = (user && user.user_metadata) || {};
+      return { name: m.name || "", avatar: m.avatar || base.avatar, theme: m.theme || base.theme };
+    }
+    try { return { ...base, ...JSON.parse(localStorage.getItem("profil") || "{}") }; } catch { return base; }
+  }
+  function applyProfile() {
+    profile = readProfile();
+    document.documentElement.dataset.theme = profile.theme;
+    localStorage.setItem("tema", profile.theme); // açılışta renk zıplamasın
+    $("#avatarBtn").textContent = profile.avatar;
+    $("#hello").textContent = profile.name
+      ? `Merhaba ${profile.name} 🫧 ağlamak da bir duygu`
+      : "ağlamak da bir duygu, saklamaya gerek yok 💧";
+  }
+
+  function renderProfileChips() {
+    $("#avatarChips").innerHTML = AVATARS.map((a) => `<button type="button" class="chip avatar ${a === pState.avatar ? "on" : ""}" data-av="${a}">${a}</button>`).join("");
+    $("#themeChips").innerHTML = THEMES.map((t) => `<button type="button" class="chip ${t.key === pState.theme ? "on" : ""}" data-th="${t.key}" style="--c:${t.color}"><i class="swatch" style="background:${t.color}"></i>${t.label}</button>`).join("");
+  }
+  function openProfile() {
+    pState = { ...profile };
+    $("#pname").value = profile.name;
+    renderProfileChips();
+    $("#accountInfo").textContent = CLOUD && user ? `Hesap: ${user.email}` : "Kayıtların sadece bu cihazda duruyor.";
+    $("#logoutBtn").hidden = !CLOUD;
+    $("#profile").showModal();
+  }
+  $("#avatarBtn").addEventListener("click", openProfile);
+  $("#avatarChips").addEventListener("click", (ev) => {
+    const c = ev.target.closest("[data-av]"); if (!c) return;
+    pState.avatar = c.dataset.av; renderProfileChips();
+  });
+  $("#themeChips").addEventListener("click", (ev) => {
+    const c = ev.target.closest("[data-th]"); if (!c) return;
+    pState.theme = c.dataset.th; renderProfileChips();
+    document.documentElement.dataset.theme = pState.theme; // canlı önizleme
+  });
+  $("#profileCancel").addEventListener("click", () => { applyProfile(); $("#profile").close(); });
+  $("#profile").addEventListener("cancel", () => applyProfile());
+  $("#profileSave").addEventListener("click", async () => {
+    const p = { name: $("#pname").value.trim().slice(0, 40), avatar: pState.avatar, theme: pState.theme };
+    if (CLOUD) {
+      const { data, error } = await sb.auth.updateUser({ data: p });
+      if (error) { toast("Kaydedilemedi, internetini kontrol et 😕"); return; }
+      user = data.user;
+    } else {
+      localStorage.setItem("profil", JSON.stringify(p));
+    }
+    applyProfile(); $("#profile").close(); toast("Profilin güncellendi 💙");
+    setBuddy("flowers", 1800);
+  });
+  $("#logoutBtn").addEventListener("click", async () => {
+    $("#profile").close();
+    await sb.auth.signOut();
+  });
+  $("#wipeBtn").addEventListener("click", async () => {
+    if (!entries.length) { toast("Silinecek kayıt yok 🫧"); return; }
+    if (!confirm(`${entries.length} kaydın ve fotoğrafların kalıcı olarak silinecek. Emin misin?`)) return;
+    let fail = 0;
+    for (const e of [...entries]) { try { await deleteEntry(e); } catch { fail++; } }
+    entries = fail ? await loadEntries() : [];
+    $("#profile").close(); refreshAll();
+    toast(fail ? "Bazı kayıtlar silinemedi 😕" : "Tüm kayıtların silindi 🫧");
+  });
+
+  // ------------------------------------------------------------------
+  // Giriş / kayıt ekranı
+  // ------------------------------------------------------------------
+  const REDIRECT = location.origin + location.pathname;
+  let authMode = "login";
+  let recovering = /type=recovery/.test(location.hash);
+  const authForm = $("#authForm");
+
+  function showAuth(mode = "login") {
+    authMode = mode;
+    $("#auth").hidden = false;
+    document.body.classList.add("auth-open");
+    authForm.querySelector("[data-for=name]").hidden = mode !== "signup";
+    authForm.querySelector("[data-for=email]").hidden = mode === "recovery";
+    authForm.querySelector("[data-for=password]").hidden = mode === "forgot";
+    authForm.password.required = mode !== "forgot";
+    authForm.email.required = mode !== "recovery";
+    authForm.password.autocomplete = mode === "login" ? "current-password" : "new-password";
+    $("#authTitle").textContent = { login: "Tekrar hoş geldin 💧", signup: "Hesap oluştur 🌸", forgot: "Şifremi unuttum 🔑", recovery: "Yeni şifreni belirle 🔑" }[mode];
+    $("#authSubmit").textContent = { login: "Giriş yap", signup: "Hesap oluştur", forgot: "Sıfırlama linki gönder", recovery: "Şifreyi kaydet" }[mode];
+    $$("#authTabs button").forEach((b) => b.classList.toggle("on", b.dataset.mode === mode));
+    $("#authTabs").hidden = mode === "forgot" || mode === "recovery";
+    $("#forgotLink").hidden = mode !== "login";
+    $("#backLink").hidden = mode !== "forgot";
+    authMsg("");
+  }
+  function hideAuth() { $("#auth").hidden = true; document.body.classList.remove("auth-open"); }
+  function authMsg(text, ok = false) { const m = $("#authMsg"); m.textContent = text; m.className = "auth-msg " + (ok ? "ok" : "err"); }
+
+  function trError(m = "") {
+    const s = m.toLowerCase();
+    if (s.includes("invalid login")) return "E-posta ya da şifre yanlış 🙈";
+    if (s.includes("not confirmed")) return "Önce e-postana gelen onay linkine tıklaman lazım 💌";
+    if (s.includes("already registered") || s.includes("already exists")) return "Bu e-postayla zaten bir hesap var, giriş yapmayı dene";
+    if (s.includes("at least") || s.includes("weak")) return "Şifre en az 6 karakter olmalı";
+    if (s.includes("rate limit") || s.includes("too many") || s.includes("security purposes")) return "Çok fazla deneme oldu, birkaç dakika sonra tekrar dene ⏳";
+    if (s.includes("invalid") && s.includes("email")) return "E-posta adresi geçersiz görünüyor";
+    if (s.includes("same") && s.includes("password")) return "Yeni şifre eskisiyle aynı olamaz";
+    if (s.includes("fetch") || s.includes("network")) return "İnternet bağlantısı yok gibi 📶";
+    return "Bir şeyler ters gitti: " + m;
+  }
+
+  $("#authTabs").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) showAuth(b.dataset.mode); });
+  $("#forgotLink").addEventListener("click", () => showAuth("forgot"));
+  $("#backLink").addEventListener("click", () => showAuth("login"));
+
+  authForm.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const email = authForm.email.value.trim();
+    const password = authForm.password.value;
+    const name = authForm.name.value.trim().slice(0, 40);
+    const btn = $("#authSubmit"); btn.disabled = true;
+    try {
+      if (authMode === "login") {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+      } else if (authMode === "signup") {
+        if (password.length < 6) throw new Error("Password should be at least 6 characters");
+        const { data, error } = await sb.auth.signUp({
+          email, password,
+          options: { data: { name, avatar: "☁️", theme: "mavi" }, emailRedirectTo: REDIRECT },
+        });
+        if (error) throw error;
+        if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) throw new Error("User already registered");
+        if (!data.session) authMsg("E-postana bir onay linki gönderdik 💌 Linke tıkla, sonra buradan giriş yap.", true);
+      } else if (authMode === "forgot") {
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: REDIRECT });
+        if (error) throw error;
+        authMsg("Şifre sıfırlama linki e-postana gönderildi 💌", true);
+      } else if (authMode === "recovery") {
+        if (password.length < 6) throw new Error("Password should be at least 6 characters");
+        const { data, error } = await sb.auth.updateUser({ password });
+        if (error) throw error;
+        recovering = false;
+        history.replaceState(null, "", REDIRECT);
+        toast("Şifren güncellendi 💙");
+        startSession(data.user);
+      }
+    } catch (err) {
+      authMsg(trError(err.message));
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // ------------------------------------------------------------------
+  // Oturum: giriş yapınca kayıtları yükle, eski cihaz kayıtlarını taşı
+  // ------------------------------------------------------------------
+  let localReady = false;
+  let loadedFor = null;
+
+  async function startSession(u) {
+    user = u;
+    applyProfile();
+    if (!user) {
+      entries = []; loadedFor = null; refreshAll();
+      showAuth("login");
+      return;
+    }
+    if (recovering) { showAuth("recovery"); return; }
+    hideAuth();
+    if (loadedFor === user.id) return;
+    loadedFor = user.id;
+    try { entries = await loadEntries(); }
+    catch (err) { console.error(err); toast("Kayıtlar yüklenemedi, internetini kontrol et 😕"); }
+    refreshAll();
+    await offerMigration();
+  }
+
+  async function offerMigration() {
+    if (!localReady) return;
+    const key = "tasindi-" + user.id;
+    if (localStorage.getItem(key)) return;
+    const local = (await DB.all()).filter((e) => !e.demo);
+    if (!local.length) return;
+    if (!confirm(`Bu cihazda hesapsız tuttuğun ${local.length} kayıt var. Hesabına taşıyalım mı? 💧`)) {
+      localStorage.setItem(key, "hayir");
+      return;
+    }
+    let n = 0;
+    for (const e of local) {
+      try {
+        const items = (e.photos || []).filter(Boolean).map((url) => ({ url }));
+        const copy = { ...e }; delete copy.photos; delete copy.demo;
+        await saveEntry(copy, items);
+        await DB.del(e.id);
+        n++;
+      } catch (err) { console.error(err); }
+    }
+    localStorage.setItem(key, "evet");
+    entries = await loadEntries(); refreshAll();
+    toast(`${n} kayıt hesabına taşındı ☁️`);
+  }
+
+  // ------------------------------------------------------------------
   // Başlat
   // ------------------------------------------------------------------
   (async () => {
     try {
-      await DB.open(); entries = await DB.all();
+      await DB.open(); localReady = true;
       // eski sürümdeki "örnek veri" kayıtlarını temizle (gerçek kayıtlara dokunmaz)
-      const demos = entries.filter((e) => e.demo);
-      for (const e of demos) await DB.del(e.id);
-      entries = entries.filter((e) => !e.demo);
+      for (const e of (await DB.all()).filter((x) => x.demo)) await DB.del(e.id);
+    } catch { /* tarayıcı depolaması yoksa bulut modu yine çalışır */ }
+
+    if (CLOUD) {
+      $("#backupText").textContent = "Kayıtların hesabında saklanıyor; hangi cihazdan girersen gir hepsini görürsün. İstersen yine de dosya olarak yedek alabilirsin.";
+      applyProfile();
+      sb.auth.onAuthStateChange((event, session) => {
+        // Supabase, bu callback içinde bekleme yapılmamasını öneriyor
+        setTimeout(() => {
+          const u = session ? session.user : null;
+          if (event === "PASSWORD_RECOVERY") { recovering = true; user = u; showAuth("recovery"); return; }
+          if (event === "USER_UPDATED" || event === "TOKEN_REFRESHED") { if (u) user = u; applyProfile(); return; }
+          startSession(u);
+        }, 0);
+      });
+    } else {
+      applyProfile();
+      if (!localReady) toast("Tarayıcı depolaması açılamadı 😥");
+      else entries = await loadEntries();
+      renderCalendar();
     }
-    catch { toast("Tarayıcı depolaması açılamadı 😥"); }
-    renderCalendar();
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
   })();
 })();

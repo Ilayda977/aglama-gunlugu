@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <script>document.documentElement.dataset.theme = localStorage.getItem("tema") || "mavi";</script>
 </head>
 <body>
   <!-- animasyon katmanı: gözyaşları / çiçekler -->
@@ -23,11 +24,37 @@
     <div class="cloud-buddy" id="buddy" aria-hidden="true">
       <div class="cloud"><span class="eye l"></span><span class="eye r"></span><span class="blush l"></span><span class="blush r"></span><span class="mouth"></span></div>
     </div>
-    <div>
+    <div class="top-text">
       <h1>Kendine Ağlama Günlüğü</h1>
-      <p class="sub">ağlamak da bir duygu, saklamaya gerek yok 💧</p>
+      <p class="sub" id="hello">ağlamak da bir duygu, saklamaya gerek yok 💧</p>
     </div>
+    <button class="avatar-btn" id="avatarBtn" aria-label="Profilim">☁️</button>
   </header>
+
+  <!-- GİRİŞ EKRANI (sadece hesaplı modda) -->
+  <section id="auth" hidden>
+    <div class="auth-card">
+      <div class="cloud-buddy big" aria-hidden="true">
+        <div class="cloud"><span class="eye l"></span><span class="eye r"></span><span class="blush l"></span><span class="blush r"></span><span class="mouth"></span></div>
+      </div>
+      <h1>Kendine Ağlama Günlüğü</h1>
+      <p class="sub">gözyaşların sadece sana ait 💧</p>
+      <div class="auth-tabs" id="authTabs">
+        <button type="button" data-mode="login" class="on">Giriş yap</button>
+        <button type="button" data-mode="signup">Hesap oluştur</button>
+      </div>
+      <h2 id="authTitle">Tekrar hoş geldin 💧</h2>
+      <form id="authForm" autocomplete="on">
+        <label data-for="name" hidden>Adın<input name="name" autocomplete="given-name" placeholder="sana nasıl seslenelim?" /></label>
+        <label data-for="email">E-posta<input name="email" type="email" autocomplete="email" inputmode="email" required placeholder="ornek@mail.com" /></label>
+        <label data-for="password">Şifre<input name="password" type="password" autocomplete="current-password" minlength="6" required placeholder="en az 6 karakter" /></label>
+        <p id="authMsg" class="auth-msg" role="status"></p>
+        <button class="btn wide" id="authSubmit" type="submit">Giriş yap</button>
+      </form>
+      <button type="button" class="link-btn" id="forgotLink">Şifremi unuttum</button>
+      <button type="button" class="link-btn" id="backLink" hidden>← Girişe dön</button>
+    </div>
+  </section>
 
   <main>
     <!-- TAKVİM -->
@@ -155,7 +182,7 @@
       </div>
       <div class="card">
         <h3>Yedekle</h3>
-        <p class="muted">Veriler sadece bu cihazda, tarayıcında saklanır. Yedek alıp başka cihaza taşıyabilirsin.</p>
+        <p class="muted" id="backupText">Veriler sadece bu cihazda, tarayıcında saklanır. Yedek alıp başka cihaza taşıyabilirsin.</p>
         <div class="row gap">
           <button class="btn ghost" id="exportBtn">⬇️ Yedeği indir</button>
           <label class="btn ghost file-btn">⬆️ Yedek yükle<input type="file" accept="application/json" id="importInput" hidden /></label>
@@ -172,10 +199,33 @@
     <button id="quickBtn"><span>😭</span>Şimdi!</button>
   </nav>
 
+  <!-- profil -->
+  <dialog id="profile">
+    <div class="detail-head" style="--c: var(--blue)"><h2>Profilim ✨</h2><div class="muted" id="accountInfo"></div></div>
+    <div class="detail-body">
+      <label class="plabel">Adın<input id="pname" placeholder="sana nasıl seslenelim?" maxlength="40" /></label>
+      <p class="plabel">Avatarın</p>
+      <div class="chips" id="avatarChips"></div>
+      <p class="plabel">Tema rengin</p>
+      <div class="chips" id="themeChips"></div>
+      <div class="form-actions">
+        <button type="button" class="btn ghost small" id="profileCancel">Vazgeç</button>
+        <button type="button" class="btn small" id="profileSave">Kaydet</button>
+      </div>
+      <hr class="soft" />
+      <div class="row gap">
+        <button type="button" class="btn ghost small" id="logoutBtn" hidden>🚪 Çıkış yap</button>
+        <button type="button" class="btn danger small" id="wipeBtn">🗑️ Tüm kayıtlarımı sil</button>
+      </div>
+    </div>
+  </dialog>
+
   <!-- detay modalı -->
   <dialog id="detail"><div id="detailBody"></div></dialog>
   <div id="toast" role="status"></div>
 
+  <script src="config.js"></script>
+  <script src="vendor/supabase.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

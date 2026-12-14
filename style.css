@@ -6,6 +6,7 @@
   --card: rgba(255, 255, 255, 0.82);
   --blue: #7cb7ff;
   --blue-d: #4f97f0;
+  --blue-dd: #3a7fd6;
   --pink: #ff9ec7;
   --yellow: #ffe08a;
   --mint: #9be3c6;
@@ -94,10 +95,10 @@ main { max-width: 760px; margin: 0 auto; padding: 0 14px; }
 .btn {
   border: 0; cursor: pointer; font: 800 1rem "Nunito", sans-serif; color: #fff;
   background: linear-gradient(135deg, var(--blue), var(--blue-d));
-  padding: 12px 20px; border-radius: 999px; box-shadow: 0 4px 0 #3a7fd6;
+  padding: 12px 20px; border-radius: 999px; box-shadow: 0 4px 0 var(--blue-dd);
   transition: transform .1s; display: inline-flex; align-items: center; gap: 6px;
 }
-.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #3a7fd6; }
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--blue-dd); }
 .btn.small { padding: 7px 14px; font-size: .88rem; }
 .btn.ghost { background: #fff; color: var(--blue-d); box-shadow: 0 3px 0 #d6e6fb; border: 2px solid #d6e6fb; }
 .btn.danger { background: #fff; color: #e66; box-shadow: 0 3px 0 #fcd; border: 2px solid #fcd; }
@@ -339,3 +340,57 @@ input[type="date"], input[type="time"] {
   min-height: 46px; text-align: left; line-height: 1.3;
 }
 input::-webkit-date-and-time-value { text-align: left; margin: 0; }
+
+/* ================= TEMALAR ================= */
+[data-theme="pembe"]   { --bg1: #ffeef6; --bg2: #fff3e6; --blue: #ff9cc6; --blue-d: #f06aa4; --blue-dd: #d24f88; --lav: #ffc2dc; }
+[data-theme="lavanta"] { --bg1: #f1ecff; --bg2: #fde9f6; --blue: #b39cff; --blue-d: #8a6cf0; --blue-dd: #6e50d6; --lav: #d8c9ff; }
+[data-theme="nane"]    { --bg1: #e6fbf3; --bg2: #eef6ff; --blue: #74d8b8; --blue-d: #34b48c; --blue-dd: #23946f; --lav: #a6e9d3; }
+[data-theme="seftali"] { --bg1: #fff1e6; --bg2: #ffeef3; --blue: #ffb48a; --blue-d: #f78a52; --blue-dd: #d96d37; --lav: #ffd0b5; }
+[data-theme] .tabbar .fab span { background: linear-gradient(135deg, var(--blue), var(--lav)); }
+[data-theme] .bar .fill { background: linear-gradient(180deg, var(--blue), color-mix(in srgb, var(--blue) 40%, #fff)); }
+
+/* ================= BAŞLIK AVATARI ================= */
+.top-text { flex: 1; min-width: 0; }
+.avatar-btn {
+  flex: none; width: 50px; height: 50px; border-radius: 50%; border: 3px solid #fff; cursor: pointer;
+  background: linear-gradient(135deg, var(--blue), var(--lav)); font-size: 1.6rem; line-height: 1;
+  box-shadow: var(--shadow); transition: transform .15s;
+}
+.avatar-btn:active { transform: scale(.92); }
+
+/* ================= PROFİL ================= */
+.plabel { display: block; font-weight: 800; font-size: .92rem; margin: 14px 0 6px; }
+.chip.avatar { font-size: 1.4rem; padding: 4px 9px; }
+.chip .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; border: 2px solid #fff; }
+hr.soft { border: 0; border-top: 2px dashed #e6eefb; margin: 18px 0 14px; }
+
+/* ================= GİRİŞ EKRANI ================= */
+#auth {
+  position: fixed; inset: 0; z-index: 40; overflow-y: auto;
+  background: linear-gradient(160deg, var(--bg1), var(--bg2));
+  display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px;
+}
+#auth[hidden] { display: none; }
+body.auth-open { overflow: hidden; }
+body.auth-open .tabbar, body.auth-open .top { display: none; }
+.auth-card {
+  width: min(420px, 100%); background: var(--card); border-radius: 28px; box-shadow: var(--shadow);
+  padding: 26px 22px 18px; text-align: center; border: 2px solid #fff; animation: pop .4s ease;
+}
+.auth-card h1 { font-size: 1.6rem; margin-top: 6px; }
+.auth-card h2 { font-size: 1.15rem; margin: 16px 0 4px; }
+.auth-card form { text-align: left; }
+.cloud-buddy.big { width: 110px; height: 84px; margin: 0 auto; }
+.cloud-buddy.big .cloud { transform-origin: center; scale: 1.4; inset: 22px 18px 4px; }
+.auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #eef4ff; border-radius: 999px; padding: 4px; margin-top: 18px; }
+.auth-tabs[hidden] { display: none; }
+.auth-tabs button { border: 0; background: none; border-radius: 999px; padding: 9px; font: 800 .92rem "Nunito"; color: var(--muted); cursor: pointer; }
+.auth-tabs button.on { background: #fff; color: var(--blue-d); box-shadow: 0 2px 8px rgba(100,130,200,.15); }
+.btn.wide { width: 100%; justify-content: center; margin-top: 14px; }
+.btn:disabled { opacity: .6; pointer-events: none; }
+.auth-msg { min-height: 1.2em; margin: 10px 2px 0; font-weight: 700; font-size: .9rem; }
+.auth-msg.err { color: #e05a6a; }
+.auth-msg.ok { color: #2f9f78; }
+.link-btn { border: 0; background: none; color: var(--blue-d); font: 800 .9rem "Nunito"; cursor: pointer; margin-top: 12px; padding: 6px; }
+.link-btn[hidden] { display: none; }
+label[hidden] { display: none !important; }
