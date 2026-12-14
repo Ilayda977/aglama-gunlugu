@@ -347,7 +347,7 @@ input::-webkit-date-and-time-value { text-align: left; margin: 0; }
 [data-theme="nane"]    { --bg1: #e6fbf3; --bg2: #eef6ff; --blue: #74d8b8; --blue-d: #34b48c; --blue-dd: #23946f; --lav: #a6e9d3; }
 [data-theme="seftali"] { --bg1: #fff1e6; --bg2: #ffeef3; --blue: #ffb48a; --blue-d: #f78a52; --blue-dd: #d96d37; --lav: #ffd0b5; }
 [data-theme] .tabbar .fab span { background: linear-gradient(135deg, var(--blue), var(--lav)); }
-[data-theme] .bar .fill { background: linear-gradient(180deg, var(--blue), color-mix(in srgb, var(--blue) 40%, #fff)); }
+[data-theme] .bar:not(.max):not(.min) .fill { background: linear-gradient(180deg, var(--blue), color-mix(in srgb, var(--blue) 40%, #fff)); }
 
 /* ================= BAŞLIK AVATARI ================= */
 .top-text { flex: 1; min-width: 0; }

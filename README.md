@@ -1,81 +1,166 @@
+<div align="center">
+
 # 💧 Kendine Ağlama Günlüğü
 
-### 👉 [aglama-gunlugu.netlify.app](https://aglama-gunlugu.netlify.app) 👈
+**Ağlamak da bir duygu, saklamaya gerek yok.**
 
-Linke tıkla, hemen kullanmaya başla. Kurulum yok, üyelik yok.
+Her ağladığında takvime not düştüğün, ne zaman, neden, ne kadar ve kimin yüzünden ağladığını
+tuttuğun tatlı bir günlük. Kaydettiğin anda ekrandan gözyaşları dökülür, mutluluktan ağladıysan çiçekler açar 🌸
 
-Her ağladığında takvime not düştüğün, tatlı mı tatlı bir ağlama günlüğü.
-Ağladığını kaydedince ekrandan **gözyaşları dökülür**, mutluluktan ağladıysan **çiçekler açar** 🌸,
-sinirden ağladıysan ekran buharlanır ⚡, özlem/duygulanma için kalpler uçuşur 💗.
+### 👉 [aglama-gunlugu.netlify.app](https://aglama-gunlugu.netlify.app)
 
-## Özellikler
+Hesap aç, hemen kullan. Telefona uygulama gibi eklenebilir.
 
-- 📅 **Takvim** – her gün o gün ağladığın duyguların emojileriyle işaretlenir, bir güne dokununca kayıtları açılır
-- 💧 **Kayıt** – tarih & saat, duygu (üzüntü, mutluluk, sinir, stres, özlem, kaygı…), şiddet (1–5 damla), süre,
-  sebep(ler), "neden ağladın?", kim sebep oldu, nerede (ev, okul, araba…), hangi şehir, sonrasında nasıl hissettin
-- 📝 **Anı yazma** ve 📷 **fotoğraf ekleme** (fotoğraflar otomatik küçültülür)
-- 📖 **Anılarım** – tüm kayıtlar aylara göre, duyguya göre filtre ve arama
-- 📊 **İstatistik**
-  - toplam ağlama, toplam süre, ortalama şiddet, en sık duygu
-  - aylara göre grafik + **en çok / en az ağladığın ay**
-  - duygu dağılımı (pasta grafik)
-  - en çok ağlatan sebepler, kim yüzünden, şehirler, mekanlar
-  - haftanın günleri ve günün saatlerine göre dağılım
-- 😭 **Şimdi!** butonu – o anda hızlıca kayıt aç
-- ⬇️ Yedek indir / ⬆️ yedek yükle (JSON)
-- 📱 Telefona "Ana ekrana ekle" ile uygulama gibi yüklenebilir, çevrimdışı çalışır
+<br>
 
-- 👤 **Hesap & kişiselleştirme** – e-posta ile giriş, adın, avatarın ve 5 farklı tema rengi
-  (Gökyüzü, Pamuk şeker, Lavanta, Nane, Şeftali)
+<img src="docs/1-takvim.jpg" width="200" alt="Takvim ekranı" />&nbsp;
+<img src="docs/2-cicekler.jpg" width="200" alt="Mutluluk kaydında açan çiçekler" />&nbsp;
+<img src="docs/3-istatistik.jpg" width="200" alt="Aylara göre istatistikler" />&nbsp;
+<img src="docs/4-dagilim.jpg" width="200" alt="Duygu dağılımı" />
 
-## Hesaplar ve gizlilik (Supabase)
+</div>
 
-Herkes kendi hesabıyla giriş yapar ve **sadece kendi kayıtlarını görür**. Bu, veritabanındaki
-Row Level Security kurallarıyla sağlanır (bkz. `supabase/schema.sql`). Fotoğraflar gizli bir depoda,
-her kullanıcının kendi klasöründe durur.
+---
 
-`config.js` boşsa uygulama hesapsız çalışır ve kayıtları sadece o cihazın tarayıcısında tutar.
-Hesapsız kullanırken tutulan kayıtlar, ilk girişte "hesabına taşıyalım mı?" diye sorularak hesaba aktarılır.
+## ✨ Özellikler
 
-### Supabase kurulumu
+### 📅 Takvim
+Ağladığın günler o anki duygunun emojisi ve rengiyle işaretlenir. Bir güne dokununca o günün kayıtları açılır,
+altta ayın özeti görünür: kaç kez, toplam ne kadar, ortalama şiddet.
 
+### 💧 Kayıt
+| | |
+|---|---|
+| **Duygu** | üzüntü, mutluluk, sinir, stres, özlem, hayal kırıklığı, kırgınlık, çaresizlik, kaygı, utanç, nostalji, minnettarlık ve dahası (22 duygu) |
+| **Şiddet** | 1–5 damla: *Gözlerim doldu* → *Sel oldum 🌊* |
+| **Süre** | 1 dakikadan 2 saate |
+| **Sebep** | ilişki, aile, okul, iş, film/dizi, müzik, hormonlar, güzel bir haber, sebepsiz… (birden fazla seçilebilir) |
+| **Detaylar** | neden ağladın, kim sebep oldu, neredeydin, hangi şehir, sonrasında nasıl hissettin |
+| **Anı** | o günü kendine yaz ve fotoğraf ekle 📷 |
+
+### 🎬 Animasyonlar
+Kaydı kaydettiğin anda duyguya göre ekran canlanır:
+
+| Duygu | Ne olur? |
+|---|---|
+| 😢 Üzüntü, stres, kaygı, hayal kırıklığı… | gözyaşları dökülür, şiddet yüksekse yerde su birikir |
+| 🥹 Mutluluk, rahatlama, gurur, minnettarlık | aşağıdan çiçekler açar, yapraklar uçuşur |
+| 😤 Sinir, kıskançlık | ekran buharlanır, şimşekler çakar ⚡ |
+| 🥺 Özlem, duygulanma, nostalji | kalpler havalanır 💗 |
+
+Üstteki bulut maskot da seninle birlikte ağlar, güler ya da sinirlenir.
+
+### 📊 İstatistikler
+- Toplam ağlama, toplam süre, ortalama şiddet, en sık duygu
+- Aylara göre grafik, **en çok ve en az ağladığın ay**
+- Duygu dağılımı (pasta grafik)
+- En çok ağlatan sebepler, kim yüzünden, şehirler, mekanlar
+- Haftanın günleri ve günün saatlerine göre dağılım
+
+### 👤 Hesap ve kişiselleştirme
+- E-posta ve şifreyle giriş, "şifremi unuttum"
+- Adın, 16 avatar arasından seçim, 5 tema rengi: Gökyüzü, Pamuk şeker, Lavanta, Nane, Şeftali
+- Kayıtların hesabında durur, hangi cihazdan girersen gir hepsini görürsün
+- JSON olarak yedek indirme / yükleme
+
+---
+
+## 🔒 Gizlilik
+
+- Herkes **sadece kendi kayıtlarını görebilir**. Bu, uygulamanın değil veritabanının kendi
+  [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security) kurallarıyla sağlanır
+  (bkz. [`supabase/schema.sql`](supabase/schema.sql)).
+- Fotoğraflar herkese açık olmayan bir depoda, her kullanıcının kendi klasöründe tutulur ve sadece süreli linklerle açılır.
+- `config.js` içindeki Supabase adresi ve *publishable* anahtar herkese açık olacak şekilde tasarlanmıştır;
+  tek başına hiçbir kayda erişim vermez.
+
+---
+
+## 🛠️ Teknik
+
+Derleme adımı yok: saf **HTML + CSS + JavaScript**.
+
+| | |
+|---|---|
+| Arayüz | Vanilla JS, CSS animasyonları |
+| Backend | [Supabase](https://supabase.com): Auth, Postgres, Storage |
+| Yayın | [Netlify](https://netlify.com): `main` dalına her push'ta otomatik |
+| Mobil | PWA: ana ekrana eklenebilir, uygulama gibi tam ekran açılır |
+
+`config.js` boş bırakılırsa uygulama **hesapsız modda** çalışır ve kayıtları sadece o cihazın tarayıcısında
+(IndexedDB) tutar. Hesapsız tutulan kayıtlar ilk girişte "hesabına taşıyalım mı?" diye sorularak hesaba aktarılır.
+
+### Dosyalar
+
+```
+├── index.html            sayfa yapısı
+├── style.css             tasarım, temalar, gözyaşı / çiçek animasyonları
+├── app.js                takvim, kayıt, istatistik, giriş, profil, depolama
+├── config.js             Supabase bağlantı bilgileri
+├── supabase/schema.sql   tablolar, güvenlik kuralları, fotoğraf deposu
+├── vendor/supabase.js    Supabase JS kütüphanesi (v2.120.0)
+├── sw.js                 çevrimdışı önbellek
+├── manifest.webmanifest  PWA ayarları
+├── netlify.toml          Netlify yayın ayarı
+└── docs/                 README ekran görüntüleri
+```
+
+---
+
+## 🚀 Kendi kopyanı kur
+
+<details>
+<summary><b>Adım adım (yaklaşık 10 dakika)</b></summary>
+
+<br>
+
+**1. Repoyu fork'la**
+
+**2. Supabase**
 1. [supabase.com](https://supabase.com) → **New project**
-2. **SQL Editor → New query** → `supabase/schema.sql` dosyasının tamamını yapıştır → **Run**
+2. **SQL Editor → New query** → [`supabase/schema.sql`](supabase/schema.sql) dosyasının tamamını yapıştır → **Run**
 3. **Authentication → URL Configuration**
-   - Site URL: `https://aglama-gunlugu.netlify.app`
-   - Redirect URLs: `https://aglama-gunlugu.netlify.app/**`
-4. **Project Settings → API**'den *Project URL* ve *anon public* anahtarını `config.js`'e yaz
-   (bu iki değer herkese açık olacak şekilde tasarlanmıştır, gizli değildir)
+   - Site URL: `https://<senin-siten>.netlify.app`
+   - Redirect URLs: `https://<senin-siten>.netlify.app/**`
+4. İsteğe bağlı: **Authentication → Sign In / Providers → Email → Confirm email** kapatılırsa kayıt olan herkes
+   e-posta onayı beklemeden girer (ücretsiz planda Supabase saatte sadece birkaç e-posta gönderir).
 
-## Çalıştırma
+**3. `config.js`**
 
-Hiçbir kurulum gerekmez, saf HTML/CSS/JS:
+**Project Settings → API Keys** sayfasındaki *Project URL* ve *publishable* anahtarı yaz:
+
+```js
+window.APP_CONFIG = {
+  SUPABASE_URL: "https://xxxx.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_...",
+};
+```
+
+> ⚠️ Buraya **asla** `secret` / `service_role` anahtarı yazma.
+
+**4. Netlify**
+
+[app.netlify.com](https://app.netlify.com) → **Import from Git** → repoyu seç → **Deploy**. Ayar gerekmez, `netlify.toml` hazır.
+
+**Yerelde denemek için:**
 
 ```bash
 python3 -m http.server 8000
 ```
 
-ardından tarayıcıda `http://localhost:8000` aç. (İstersen `index.html` dosyasına çift tıklaman da yeter.)
+ardından `http://localhost:8000` adresini aç.
 
-### Yayın
+</details>
 
-Site **Netlify** üzerinde yayında: https://aglama-gunlugu.netlify.app
-`main` dalına her yeni değişiklik yüklendiğinde Netlify siteyi kendiliğinden günceller (ayarlar `netlify.toml` içinde).
+---
 
-## 📱 Telefona uygulama gibi ekle
+## 📱 Telefona ekle
 
-**iPhone (Safari):** siteyi aç → alttaki **Paylaş** ⬆️ → **Ana Ekrana Ekle** → **Ekle**
-**Android (Chrome):** siteyi aç → sağ üstte **⋮** → **Ana ekrana ekle / Uygulamayı yükle**
-
-## Dosyalar
-
-| Dosya | Ne işe yarar |
+| iPhone (Safari) | Android (Chrome) |
 |---|---|
-| `index.html` | sayfa yapısı |
-| `style.css` | pastel tasarım + gözyaşı/çiçek animasyonları |
-| `app.js` | takvim, form, istatistikler, efektler, depolama |
-| `netlify.toml` | Netlify yayın ayarı |
-| `config.js` | Supabase bağlantı bilgileri |
-| `supabase/schema.sql` | veritabanı tabloları ve güvenlik kuralları |
-| `vendor/supabase.js` | Supabase kütüphanesi (v2.120.0) |
-| `sw.js`, `manifest.webmanifest`, `icon.svg`, `icon-*.png` | telefona yüklenebilir uygulama (PWA) |
+| Siteyi aç → **Paylaş** ⬆️ → **Ana Ekrana Ekle** | Siteyi aç → **⋮** → **Ana ekrana ekle** |
+
+<div align="center">
+<br>
+💙 Kendine iyi bak. Ağlamak iyileşmenin bir parçası.
+</div>
