@@ -3,8 +3,8 @@
   "short_name": "Ağlama Günlüğü",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f7f3ee",
-  "theme_color": "#f7f3ee",
+  "background_color": "#e8f3ff",
+  "theme_color": "#cfe6ff",
   "lang": "tr",
   "icons": [
     {
@@ -22,26 +22,6 @@
       "src": "icon.svg",
       "sizes": "any",
       "type": "image/svg+xml"
-    }
-  ],
-  "id": "./",
-  "orientation": "portrait",
-  "description": "Ne zaman, neden, ne kadar ağladığını tuttuğun kişisel günlük.",
-  "categories": [
-    "lifestyle",
-    "health"
-  ],
-  "shortcuts": [
-    {
-      "name": "Yeni kayıt",
-      "short_name": "Yeni kayıt",
-      "url": "./?yeni=1",
-      "icons": [
-        {
-          "src": "icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
     }
   ]
 }
