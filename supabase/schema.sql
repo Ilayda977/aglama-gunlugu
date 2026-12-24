@@ -62,3 +62,24 @@ create policy "kendi fotografini guncelle" on storage.objects for update
   using (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "kendi fotografini sil" on storage.objects for delete
   using (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- 3) Hesabı silme -----------------------------------------------------------
+-- Uygulamadaki "Hesabımı sil" düğmesi bunu çağırır. Sadece çağıran kişinin
+-- kendi hesabını ve kayıtlarını siler (fotoğrafları uygulama önceden siler).
+create or replace function public.delete_my_account()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'giris yapilmamis';
+  end if;
+  delete from public.entries where user_id = auth.uid();
+  delete from auth.users where id = auth.uid();
+end;
+$$;
+
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;

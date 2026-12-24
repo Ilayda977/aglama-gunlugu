@@ -5,7 +5,7 @@
 **Ağlamak da bir duygu, saklamaya gerek yok.**
 
 Her ağladığında takvime not düştüğün, ne zaman, neden, ne kadar ve kimin yüzünden ağladığını
-tuttuğun tatlı bir günlük. Kaydettiğin anda ekrandan gözyaşları dökülür, mutluluktan ağladıysan çiçekler açar 🌸
+tuttuğun kişisel bir günlük. Kaydettiğin anda ekrandan gözyaşları dökülür, mutluluktan ağladıysan çiçekler açar 🌸
 
 ### 👉 [aglama-gunlugu.netlify.app](https://aglama-gunlugu.netlify.app)
 
@@ -13,10 +13,11 @@ Hesap aç, hemen kullan. Telefona uygulama gibi eklenebilir.
 
 <br>
 
-<img src="docs/1-takvim.jpg" width="200" alt="Takvim ekranı" />&nbsp;
-<img src="docs/2-cicekler.jpg" width="200" alt="Mutluluk kaydında açan çiçekler" />&nbsp;
-<img src="docs/3-istatistik.jpg" width="200" alt="Aylara göre istatistikler" />&nbsp;
-<img src="docs/4-dagilim.jpg" width="200" alt="Duygu dağılımı" />
+<img src="docs/1-takvim.jpg" width="180" alt="Takvim ekranı" />&nbsp;
+<img src="docs/2-cicekler.jpg" width="180" alt="Mutluluk kaydında açan çiçekler" />&nbsp;
+<img src="docs/5-detay.jpg" width="180" alt="Kayıt detayı" />&nbsp;
+<img src="docs/3-istatistik.jpg" width="180" alt="Aylara göre istatistikler" />&nbsp;
+<img src="docs/4-dagilim.jpg" width="180" alt="Duygu dağılımı" />
 
 </div>
 
@@ -25,15 +26,15 @@ Hesap aç, hemen kullan. Telefona uygulama gibi eklenebilir.
 ## ✨ Özellikler
 
 ### 📅 Takvim
-Ağladığın günler o anki duygunun emojisi ve rengiyle işaretlenir. Bir güne dokununca o günün kayıtları açılır,
-altta ayın özeti görünür: kaç kez, toplam ne kadar, ortalama şiddet.
+Ağladığın günler o anki duygunun renginde küçük bir gözyaşıyla işaretlenir. Bir güne dokununca o günün kayıtları açılır,
+ayın özeti görünür: kaç kez, toplam ne kadar, ortalama şiddet. Ay değiştirmek için takvimi sağa sola kaydır.
 
 ### 💧 Kayıt
 | | |
 |---|---|
-| **Duygu** | üzüntü, mutluluk, sinir, stres, özlem, hayal kırıklığı, kırgınlık, çaresizlik, kaygı, utanç, nostalji, minnettarlık ve dahası (22 duygu) |
+| **Duygu** | hüzün, gerginlik, vicdan ve güzel gözyaşları başlıkları altında: üzüntü, mutluluk, sinir, stres, özlem, hayal kırıklığı, kırgınlık, çaresizlik, kaygı, utanç, nostalji, minnettarlık ve dahası (22 duygu) |
 | **Şiddet** | 1–5 damla: *Gözlerim doldu* → *Sel oldum 🌊* |
-| **Süre** | 1 dakikadan 2 saate |
+| **Süre** | hızlı seçim (5 dk – 3 saat) ya da saat/dakika olarak elle, 24 saate kadar |
 | **Sebep** | ilişki, aile, okul, iş, film/dizi, müzik, hormonlar, güzel bir haber, sebepsiz… (birden fazla seçilebilir) |
 | **Detaylar** | neden ağladın, kim sebep oldu, neredeydin, hangi şehir, sonrasında nasıl hissettin |
 | **Anı** | o günü kendine yaz ve fotoğraf ekle 📷 |
@@ -45,23 +46,30 @@ Kaydı kaydettiğin anda duyguya göre ekran canlanır:
 |---|---|
 | 😢 Üzüntü, stres, kaygı, hayal kırıklığı… | gözyaşları dökülür, şiddet yüksekse yerde su birikir |
 | 🥹 Mutluluk, rahatlama, gurur, minnettarlık | aşağıdan çiçekler açar, yapraklar uçuşur |
-| 😤 Sinir, kıskançlık | ekran buharlanır, şimşekler çakar ⚡ |
+| 😤 Sinir, kıskançlık | ekran kızarır, sarsılır, buhar çıkar |
 | 🥺 Özlem, duygulanma, nostalji | kalpler havalanır 💗 |
 
-Üstteki bulut maskot da seninle birlikte ağlar, güler ya da sinirlenir.
+Telefonda hafif titreşim de verir (Android). Cihazda "hareketi azalt" açıksa animasyonlar oynatılmaz.
 
 ### 📊 İstatistikler
 - Toplam ağlama, toplam süre, ortalama şiddet, en sık duygu
 - Aylara göre grafik, **en çok ve en az ağladığın ay**
-- Duygu dağılımı (pasta grafik)
+- Duygu dağılımı
 - En çok ağlatan sebepler, kim yüzünden, şehirler, mekanlar
 - Haftanın günleri ve günün saatlerine göre dağılım
 
 ### 👤 Hesap ve kişiselleştirme
 - E-posta ve şifreyle giriş, "şifremi unuttum"
-- Adın, 16 avatar arasından seçim, 5 tema rengi: Gökyüzü, Pamuk şeker, Lavanta, Nane, Şeftali
+- Adın, 5 tema rengi (mavi, pembe, lavanta, nane, şeftali), açık / koyu / otomatik görünüm
 - Kayıtların hesabında durur, hangi cihazdan girersen gir hepsini görürsün
 - JSON olarak yedek indirme / yükleme
+- Tüm kayıtları ya da hesabı tamamen silme
+
+### 📱 Telefonda uygulama gibi
+- Ana ekrana eklenince tam ekran açılır, alt menü, alttan açılan sayfalar
+- Android geri tuşu açık sayfayı kapatır, detay sayfası aşağı çekilerek kapanır
+- Çentik ve alt çubuk boşlukları, iPhone'da yakınlaştırma yapmayan form alanları
+- Ana ekran ikonuna basılı tutunca **Yeni kayıt** kısayolu (Android)
 
 ---
 
@@ -71,6 +79,7 @@ Kaydı kaydettiğin anda duyguya göre ekran canlanır:
   [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security) kurallarıyla sağlanır
   (bkz. [`supabase/schema.sql`](supabase/schema.sql)).
 - Fotoğraflar herkese açık olmayan bir depoda, her kullanıcının kendi klasöründe tutulur ve sadece süreli linklerle açılır.
+- Uygulama içi [gizlilik sayfası](gizlilik.html).
 - `config.js` içindeki Supabase adresi ve *publishable* anahtar herkese açık olacak şekilde tasarlanmıştır;
   tek başına hiçbir kayda erişim vermez.
 
@@ -82,7 +91,7 @@ Derleme adımı yok: saf **HTML + CSS + JavaScript**.
 
 | | |
 |---|---|
-| Arayüz | Vanilla JS, CSS animasyonları |
+| Arayüz | Vanilla JS, CSS ve SVG animasyonları, Fraunces yazı tipi |
 | Backend | [Supabase](https://supabase.com): Auth, Postgres, Storage |
 | Yayın | [Netlify](https://netlify.com): `main` dalına her push'ta otomatik |
 | Mobil | PWA: ana ekrana eklenebilir, uygulama gibi tam ekran açılır |
@@ -96,8 +105,9 @@ Derleme adımı yok: saf **HTML + CSS + JavaScript**.
 ├── index.html            sayfa yapısı
 ├── style.css             tasarım, temalar, gözyaşı / çiçek animasyonları
 ├── app.js                takvim, kayıt, istatistik, giriş, profil, depolama
+├── gizlilik.html         gizlilik sayfası
 ├── config.js             Supabase bağlantı bilgileri
-├── supabase/schema.sql   tablolar, güvenlik kuralları, fotoğraf deposu
+├── supabase/schema.sql   tablolar, güvenlik kuralları, fotoğraf deposu, hesap silme
 ├── vendor/supabase.js    Supabase JS kütüphanesi (v2.120.0)
 ├── sw.js                 çevrimdışı önbellek
 ├── manifest.webmanifest  PWA ayarları
