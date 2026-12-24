@@ -31,7 +31,10 @@
     <!-- TAKVİM -->
     <section class="screen active" id="screen-calendar" aria-label="Takvim">
       <header class="large-head">
-        <p class="eyebrow" id="hello">Kendine Ağlama Günlüğü</p>
+        <div class="hero">
+          <button class="buddy" id="buddy" aria-label="Bulut"></button>
+          <div class="bubble"><b id="hello">Merhaba</b><span id="buddyMsg">Bugün nasılsın?</span></div>
+        </div>
         <div class="head-row">
           <h1 id="calTitle">Aralık</h1>
           <div class="head-actions">
@@ -223,15 +226,7 @@
   <!-- GİRİŞ -->
   <section id="auth" hidden>
     <div class="auth-wrap">
-      <div class="auth-art" aria-hidden="true">
-        <svg viewBox="0 0 120 96" width="120" height="96">
-          <path class="cloud" d="M30 70a18 18 0 0 1-2-35.9A24 24 0 0 1 74 26a20 20 0 0 1 20 44z" />
-          <circle cx="50" cy="48" r="3.2" class="ink" /><circle cx="72" cy="48" r="3.2" class="ink" />
-          <path d="M55 58q6 4 12 0" class="ink-line" />
-          <path class="tear" d="M47 58c-.3.5-4 5-4 7.6a4 4 0 0 0 8 0c0-2.6-3.7-7.1-4-7.6z" />
-          <path class="tear t2" d="M60 78c-.3.5-4 5-4 7.6a4 4 0 0 0 8 0c0-2.6-3.7-7.1-4-7.6z" />
-        </svg>
-      </div>
+      <div class="auth-art buddy big" id="authBuddy" aria-hidden="true"></div>
       <h1>Kendine Ağlama Günlüğü</h1>
       <p class="auth-sub">Gözyaşların sadece sana ait.</p>
 

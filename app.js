@@ -111,6 +111,84 @@
   $$("[data-icon]").forEach((el) => el.insertAdjacentHTML("afterbegin", icon(el.dataset.icon)));
 
   // ------------------------------------------------------------------
+  // Bulut maskot
+  // ------------------------------------------------------------------
+  const CLOUD_PATH = "M28 82c-11.6 0-21-9.4-21-21 0-10.4 7.6-19 17.5-20.7C26.8 27.6 38.6 17 53 17c11.2 0 20.8 6.4 25.3 15.8 2-.6 4.2-.8 6.4-.8 12.3 0 22.3 10 22.3 22.3l-.1 1.8C112 58.6 116 64.3 116 71c0 6.1-4.9 11-11 11z";
+  const HEART_EYE = (x, y) => `<path class="heye" transform="translate(${x} ${y})" d="M0 4.5S-6 .9-6-3.1A3.2 3.2 0 0 1 0-4.6a3.2 3.2 0 0 1 6 1.5C6 .9 0 4.5 0 4.5z"/>`;
+  function cloudSvg(mood = "calm") {
+    let eyes, mouth, extra = "";
+    const openEyes = `<g class="eyes"><circle cx="47" cy="55" r="4.6"/><circle cx="75" cy="55" r="4.6"/><circle class="hl" cx="48.6" cy="53.3" r="1.5"/><circle class="hl" cx="76.6" cy="53.3" r="1.5"/></g>`;
+    if (mood === "happy") {
+      eyes = `<path class="line" d="M41.5 56.5q5.5-7 11 0M69.5 56.5q5.5-7 11 0"/>`;
+      mouth = `<path class="mouth" d="M54 62.5h14q-1 8-7 8t-7-8z"/>`;
+      extra = `<g class="spark"><path d="M100 22l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z"/><path d="M18 26l1.1 3 3 1.1-3 1.1-1.1 3-1.1-3-3-1.1 3-1.1z"/></g>`;
+    } else if (mood === "sad") {
+      eyes = `${openEyes}<path class="line thin" d="M40 46.5l8-2.5M82 46.5l-8-2.5"/>`;
+      mouth = `<path class="line" d="M55.5 67q5.5-5 11 0"/>`;
+      extra = `<path class="tear t1" d="M44 60c-.3.6-4 5.2-4 7.8a4 4 0 0 0 8 0c0-2.6-3.7-7.2-4-7.8z"/><path class="tear t2" d="M78 60c-.3.6-4 5.2-4 7.8a4 4 0 0 0 8 0c0-2.6-3.7-7.2-4-7.8z"/>`;
+    } else if (mood === "angry") {
+      eyes = `${openEyes}<path class="line" d="M40 45.5l10 4M82 45.5l-10 4"/>`;
+      mouth = `<path class="line" d="M55 67.5q6-4 12 0"/>`;
+      extra = `<g class="puff"><circle cx="16" cy="30" r="5"/><circle cx="9" cy="22" r="3.5"/><circle cx="106" cy="26" r="5"/><circle cx="113" cy="18" r="3.5"/></g>`;
+    } else if (mood === "love") {
+      eyes = HEART_EYE(47, 55) + HEART_EYE(75, 55);
+      mouth = `<path class="line" d="M55.5 63q5.5 5 11 0"/>`;
+      extra = `<path class="float-heart" d="M104 30s-6-3.6-6-7.6a3.2 3.2 0 0 1 6-1.5 3.2 3.2 0 0 1 6 1.5c0 4-6 7.6-6 7.6z"/>`;
+    } else if (mood === "sleepy") {
+      eyes = `<path class="line" d="M41.5 55q5.5 4 11 0M69.5 55q5.5 4 11 0"/>`;
+      mouth = `<circle class="mouth" cx="61" cy="65" r="2.2"/>`;
+      extra = `<text class="zz" x="98" y="30">z</text><text class="zz z2" x="106" y="20">z</text>`;
+    } else {
+      eyes = openEyes;
+      mouth = `<path class="line" d="M55.5 63q5.5 5 11 0"/>`;
+    }
+    return `<svg viewBox="0 6 124 84" class="cloud-svg mood-${mood}" aria-hidden="true">
+      <ellipse class="shadow" cx="62" cy="86" rx="40" ry="3"/>
+      <g class="body"><path class="cloud" d="${CLOUD_PATH}"/>
+      <ellipse class="cheek" cx="37" cy="64" rx="6" ry="3.6"/><ellipse class="cheek" cx="85" cy="64" rx="6" ry="3.6"/>
+      ${eyes}${mouth}</g>${extra}</svg>`;
+  }
+  const BUDDY_MSG = {
+    tears: ["Yanındayım.", "Ağlamak iyi gelir.", "Sarılmak ister misin?"],
+    flowers: ["Ne güzel!", "Mutluluğun bulaştı bana.", "Bu anı sakladım."],
+    angry: ["Kızmakta haklısın!", "Derin bir nefes al.", "Birlikte kızalım."],
+    hearts: ["Kalbin ne kadar güzel.", "Özlemek sevmektir.", "Bir sarılma gönderiyorum."],
+  };
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  function idleMsg() {
+    const today = ymd(new Date());
+    const n = entries.filter((e) => e.date === today).length;
+    const h = new Date().getHours();
+    if (n) return n === 1 ? "Bugün bir kez ağladın, yanındayım." : `Bugün ${n} kez ağladın, kendine iyi bak.`;
+    if (h < 6) return "Geç oldu, uyuyamadın mı?";
+    if (h < 12) return "Günaydın, bugün nasılsın?";
+    if (h < 18) return "Bugün nasılsın?";
+    return "İyi akşamlar, günün nasıldı?";
+  }
+  function setBuddy(kind, ms = 5000) {
+    const mood = { tears: "sad", angry: "angry", flowers: "happy", hearts: "love" }[kind] || "calm";
+    const b = $("#buddy");
+    b.innerHTML = cloudSvg(mood);
+    b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+    $("#buddyMsg").textContent = kind ? pick(BUDDY_MSG[kind]) : idleMsg();
+    clearTimeout(setBuddy.t);
+    setBuddy.t = kind ? setTimeout(() => setBuddy(null), ms) : null;
+  }
+  // dokununca tepki versin
+  const POKE = [["happy", "Hihi, gıdıklanıyorum!"], ["love", "Seni seviyorum."], ["sleepy", "Biraz kestiriyordum…"], ["calm", "Buradayım, merak etme."]];
+  let pokeI = 0;
+  $("#buddy").addEventListener("click", () => {
+    const [mood, msg] = POKE[pokeI++ % POKE.length];
+    const b = $("#buddy");
+    b.innerHTML = cloudSvg(mood);
+    b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+    $("#buddyMsg").textContent = msg;
+    vibrate(10);
+    clearTimeout(setBuddy.t); setBuddy.t = setTimeout(() => setBuddy(null), 3500);
+  });
+  $("#authBuddy").innerHTML = cloudSvg("sad");
+
+  // ------------------------------------------------------------------
   // Yerel depolama (IndexedDB)
   // ------------------------------------------------------------------
   const DB = {
@@ -311,6 +389,7 @@
       <div><b>${monthEntries.length}</b><span>kez ağladın</span></div>
       <div><b>${monthEntries.length ? fmtDur(total) : "–"}</b><span>toplam süre</span></div>
       <div><b>${avg}</b><span>ort. şiddet</span></div>`;
+    if (!setBuddy.t) setBuddy(null);
     $("#todayBtn").hidden = y === new Date().getFullYear() && m === new Date().getMonth();
     renderDay(selectedDay);
   }
@@ -347,12 +426,13 @@
     const list = sorted().filter((e) => e.date === day);
     $("#dayList").innerHTML = list.length ? list.map(entryCard).join("") : emptyState(
       day > ymd(new Date()) ? "Henüz gelmedi" : "Bu gün kayıt yok",
-      day > ymd(new Date()) ? "Gelecek günlere kayıt eklenemez." : "Ağladıysan + ile ekleyebilirsin."
+      day > ymd(new Date()) ? "Gelecek günlere kayıt eklenemez." : "Ağladıysan + ile ekleyebilirsin.",
+      day > ymd(new Date()) ? "sleepy" : "calm"
     );
     $("#dayAdd").hidden = day > ymd(new Date());
   }
 
-  const emptyState = (title, text) => `<div class="empty"><svg width="34" height="44" viewBox="4 1.5 16 21.5"><path d="${TEAR}" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><b>${title}</b>${text}</div>`;
+  const emptyState = (title, text, mood = "sleepy") => `<div class="empty"><div class="buddy small">${cloudSvg(mood)}</div><b>${title}</b>${text}</div>`;
 
   // ------------------------------------------------------------------
   // Kayıt kartı + detay
@@ -612,7 +692,7 @@
     $("#allList").innerHTML = Object.keys(groups).map((k) => {
       const d = parseDate(k + "-01");
       return `<div class="month-label">${MONTHS[d.getMonth()]} ${d.getFullYear()}<small>${groups[k].length} kayıt</small></div><div class="list">${groups[k].map(entryCard).join("")}</div>`;
-    }).join("") || emptyState(entries.length ? "Eşleşen kayıt yok" : "Henüz kayıt yok", entries.length ? "Başka bir şey aramayı dene." : "Ağladığında alttaki + düğmesine bas.");
+    }).join("") || emptyState(entries.length ? "Eşleşen kayıt yok" : "Henüz kayıt yok", entries.length ? "Başka bir şey aramayı dene." : "Ağladığında alttaki + düğmesine bas.", entries.length ? "sad" : "calm");
   }
 
   // ------------------------------------------------------------------
@@ -720,6 +800,7 @@
   }
 
   function playFx(kind, intensity = 3) {
+    setBuddy(kind, 6000);
     if (reduced.matches) return;
     fx.innerHTML = "";
     if (kind === "tears" || kind === "angry") {
@@ -820,7 +901,7 @@
     profile = readProfile();
     document.documentElement.dataset.theme = profile.theme;
     localStorage.setItem("tema", profile.theme);
-    $("#hello").textContent = profile.name ? `Merhaba ${profile.name}` : "Kendine Ağlama Günlüğü";
+    $("#hello").textContent = profile.name ? `Merhaba ${profile.name}` : "Merhaba";
     updateThemeColor();
   }
   async function saveProfile(patch) {

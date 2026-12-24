@@ -49,7 +49,7 @@ Kaydı kaydettiğin anda duyguya göre ekran canlanır:
 | 😤 Sinir, kıskançlık | ekran kızarır, sarsılır, buhar çıkar |
 | 🥺 Özlem, duygulanma, nostalji | kalpler havalanır 💗 |
 
-Telefonda hafif titreşim de verir (Android). Cihazda "hareketi azalt" açıksa animasyonlar oynatılmaz.
+Takvimin üstündeki bulut da seninle birlikte ağlar, güler, sinirlenir ya da kalp gözlü olur; dokununca da sana bir şey söyler ☁️ Telefonda hafif titreşim de verir (Android). Cihazda "hareketi azalt" açıksa animasyonlar oynatılmaz.
 
 ### 📊 İstatistikler
 - Toplam ağlama, toplam süre, ortalama şiddet, en sık duygu

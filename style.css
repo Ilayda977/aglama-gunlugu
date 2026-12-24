@@ -172,7 +172,7 @@ h1 .yr { color: var(--ink-3); font-weight: 400; margin-left: .12em; }
 .entry .pic { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; flex: none; }
 
 .empty { text-align: center; color: var(--ink-3); padding: 26px 16px; font-size: .95rem; }
-.empty svg { display: block; margin: 0 auto 10px; }
+
 .empty b { display: block; color: var(--ink-2); font-weight: 600; margin-bottom: 2px; }
 
 .month-label { position: sticky; top: 0; z-index: 2; padding: calc(var(--safe-t) + 10px) 4px 8px; margin: 6px -4px 0; background: var(--bg); font-family: var(--serif); font-size: 1.15rem; font-weight: 600; }
@@ -383,11 +383,6 @@ body.locked #toast { bottom: calc(var(--safe-b) + 90px); }
 #auth { position: fixed; inset: 0; z-index: 40; background: var(--bg); overflow-y: auto; }
 .auth-wrap { max-width: 400px; margin: 0 auto; padding: calc(var(--safe-t) + 56px) 24px calc(var(--safe-b) + 28px); text-align: center; }
 .auth-art { margin-bottom: 14px; }
-.auth-art .cloud { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
-.auth-art .ink { fill: var(--ink); }
-.auth-art .ink-line { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
-.auth-art .tear { fill: var(--accent); animation: drip 2.4s ease-in infinite; }
-.auth-art .tear.t2 { animation-delay: 1.2s; opacity: 0; }
 @keyframes drip { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(16px); opacity: 0; } }
 .auth-wrap h1 { font-size: 1.85rem; }
 .auth-sub { color: var(--ink-3); margin: 6px 0 26px; font-family: var(--serif); font-style: italic; font-size: 1.05rem; }
@@ -435,3 +430,58 @@ body.shake main { animation: shake .45s ease; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ================= BULUT MASKOT ================= */
+:root { --cloud: #ffffff; --cloud-line: #e3ddd3; --face: #2b2f45; --cheek: #ff9fb8; }
+:root[data-scheme="dark"] { --cloud: #e9edf7; --cloud-line: transparent; }
+@media (prefers-color-scheme: dark) { :root:not([data-scheme="light"]) { --cloud: #e9edf7; --cloud-line: transparent; } }
+
+.hero { display: flex; align-items: center; gap: 10px; margin: 0 0 14px -4px; }
+.buddy { border: 0; background: none; padding: 0; flex: none; width: 84px; height: 58px; display: block; }
+.buddy.big { width: 150px; height: 104px; margin: 0 auto 10px; }
+.buddy.small { width: 96px; height: 66px; margin: 0 auto 8px; opacity: .95; }
+.cloud-svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.cloud-svg .body { animation: bob 3.2s ease-in-out infinite; transform-origin: 50% 90%; }
+.cloud-svg .cloud { fill: var(--cloud); stroke: var(--cloud-line); stroke-width: 1.6; filter: drop-shadow(0 3px 6px rgba(60, 70, 110, .10)); }
+.cloud-svg .shadow { fill: rgba(40, 45, 70, .08); animation: shadow 3.2s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+.cloud-svg .eyes circle { fill: var(--face); }
+.cloud-svg .eyes .hl { fill: #fff; }
+.cloud-svg .eyes { animation: blink 4.6s infinite; transform-origin: 61px 55px; }
+.cloud-svg .line { fill: none; stroke: var(--face); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.cloud-svg .line.thin { stroke-width: 2; }
+.cloud-svg .mouth { fill: var(--face); }
+.cloud-svg .cheek { fill: var(--cheek); opacity: .55; }
+.cloud-svg .heye { fill: #f06b8f; }
+.cloud-svg .tear { fill: #6aa5f5; animation: tear 1.6s ease-in infinite; }
+.cloud-svg .tear.t2 { animation-delay: .8s; }
+.cloud-svg .spark path { fill: #f6c453; animation: twinkle 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.cloud-svg .spark path + path { animation-delay: .7s; }
+.cloud-svg .puff circle { fill: #d9dde8; animation: puff 1.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.cloud-svg .float-heart { fill: #f06b8f; animation: floatup 2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.cloud-svg .zz { fill: var(--ink-3); font: 600 11px var(--sans); animation: zz 2.4s ease-in-out infinite; }
+.cloud-svg .zz.z2 { font-size: 8px; animation-delay: 1.2s; }
+.mood-angry .cloud { fill: #ffe3de; }
+.mood-angry .cheek { fill: #ff7a6b; opacity: .7; }
+.mood-angry .body { animation: shakeC .35s ease-in-out infinite; }
+.mood-happy .body { animation: hop .9s ease-in-out infinite; }
+.mood-love .cheek { opacity: .9; }
+.mood-sad .body { animation-duration: 4.5s; }
+.mood-sleepy .body { animation-duration: 5s; }
+.buddy.pop .cloud-svg { animation: popIn .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes bob { 50% { transform: translateY(-3px); } }
+@keyframes shadow { 50% { transform: scaleX(.85); opacity: .7; } }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes tear { 0% { transform: translateY(-3px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(14px); opacity: 0; } }
+@keyframes twinkle { 50% { transform: scale(.5) rotate(20deg); opacity: .5; } }
+@keyframes puff { from { transform: scale(.4); opacity: 1; } to { transform: translateY(-8px) scale(1.3); opacity: 0; } }
+@keyframes floatup { 0% { transform: translateY(4px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-10px); opacity: 0; } }
+@keyframes zz { 0% { opacity: 0; transform: translate(0, 4px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(4px, -6px); } }
+@keyframes shakeC { 25% { transform: translateX(-1.5px) rotate(-1deg); } 75% { transform: translateX(1.5px) rotate(1deg); } }
+@keyframes hop { 50% { transform: translateY(-5px) scale(1.02, .98); } }
+@keyframes popIn { from { transform: scale(.7); } }
+
+.bubble { position: relative; background: var(--surface); border-radius: 16px; padding: 9px 14px; box-shadow: var(--shadow); min-width: 0; }
+.bubble::before { content: ""; position: absolute; left: -6px; top: 50%; margin-top: -7px; border: 7px solid transparent; border-left: 0; border-right-color: var(--surface); }
+.bubble b { display: block; font-size: .95rem; font-weight: 700; }
+.bubble span { display: block; font-size: .86rem; color: var(--ink-2); }
+.empty { padding-top: 14px; }

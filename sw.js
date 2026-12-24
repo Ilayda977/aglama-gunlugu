@@ -1,5 +1,5 @@
 // Basit çevrimdışı önbellek
-const CACHE = "aglama-v11";
+const CACHE = "aglama-v12";
 const FILES = ["./", "index.html", "style.css", "app.js", "icon.svg", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "config.js", "vendor/supabase.js", "gizlilik.html"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(
